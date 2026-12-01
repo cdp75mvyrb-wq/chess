@@ -7,6 +7,8 @@ import handler.GameHandler;
 import handler.UserHandler;
 import io.javalin.*;
 import io.javalin.http.Context;
+import server.websocket.ConnectionManager;
+import server.websocket.WebSocketHandler;
 import service.AuthService;
 import service.ClearService;
 import handler.ClearHandler;
@@ -36,6 +38,13 @@ public class Server {
         UserService userService = new UserService(dataAccess, authService);
         UserHandler userHandler = new UserHandler(userService);
         GameHandler gameHandler = new GameHandler(gameService);
+        ConnectionManager connectionManager = new ConnectionManager();
+        WebSocketHandler webSocketHandler = new WebSocketHandler(connectionManager, authService, dataAccess);
+        javalin.ws("/ws", ws -> {
+            ws.onConnect(webSocketHandler);
+            ws.onMessage(webSocketHandler);
+            ws.onClose(webSocketHandler);
+        });
         javalin.post("/user", userHandler::register);
         javalin.post("/session", userHandler::login);
         javalin.delete("/session", userHandler::logout);
