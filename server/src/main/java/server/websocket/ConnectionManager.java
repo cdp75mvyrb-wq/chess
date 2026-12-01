@@ -21,15 +21,13 @@ public class ConnectionManager {
             sessions = ConcurrentHashMap.newKeySet();
             games.put(gameID, sessions);
         }
-        else {
-            sessions.add(session);
-        }
+        sessions.add(session);
     }
 
     public void remove(int gameID, Session session) {
         Set<Session> sessions = games.get(gameID);
         if (sessions != null) {
-            games.remove(sessions);
+            sessions.remove(session);
         }
     }
 
@@ -43,12 +41,11 @@ public class ConnectionManager {
         }
     }
 
-    public void broadcastAll(int gameID, ServerMessage message) throws IOException {
+    public void broadcastAll(int gameID, ServerMessage message) {
         broadcastAll(gameID, message, null);
     }
 
-    public void broadcastAll(int gameID, ServerMessage message, Session excludeSession) throws IOException {
-        String json = gson.toJson(message);
+    public void broadcastAll(int gameID, ServerMessage message, Session excludeSession) {
         Set<Session> sessions = games.get(gameID);
         if (sessions == null) {return;}
         for (Session session : sessions) {
