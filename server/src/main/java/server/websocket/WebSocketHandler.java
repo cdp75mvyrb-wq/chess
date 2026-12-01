@@ -16,7 +16,12 @@ import org.eclipse.jetty.websocket.api.Session;
 import service.AuthService;
 import service.exception.UnauthorizedException;
 import websocket.commands.UserGameCommand;
+import websocket.messages.ErrorMessage;
+import websocket.messages.LoadGameMessage;
 import websocket.messages.NotificationMessage;
+import websocket.messages.ServerMessage;
+
+import java.io.IOException;
 
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
 
@@ -41,41 +46,60 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     @Override
     public void handleMessage(WsMessageContext ctx) {
         UserGameCommand command = new Gson().fromJson(ctx.message(), UserGameCommand.class);
-        switch (command.getCommandType()) {
-            case CONNECT -> {
-                try {
-                    AuthData auth = this.authService.authenticate(command.getAuthToken());
-                    GameData game = this.dataAccess.getGame(command.getGameID());
-                    connect(command.getGameID(), auth.username(), ctx.session);
-                } catch (UnauthorizedException | DataAccessException e) {
-                    sendError(session, e.getMessage());
-                }
+        try {
+            AuthData auth = this.authService.authenticate(command.getAuthToken());
+            GameData game = this.dataAccess.getGame(command.getGameID());
+            if (game == null) {
+                sendError(ctx.session, "Error: game not found");
             }
-            case LEAVE -> {
-                try {
-                    AuthData auth = this.authService.authenticate(command.getAuthToken());
-                    GameData game = this.dataAccess.getGame(command.getGameID());
-                    leave(command.getGameID(), auth.username(), ctx.session);
-                } catch (UnauthorizedException | DataAccessException e) {
-                    sendError(session, e.getMessage());
-                }
+            switch (command.getCommandType()) {
+                case CONNECT -> connect(game, auth.username(), ctx.session);
+                case LEAVE -> leave(game, auth.username(), ctx.session);
+                case RESIGN -> resign(game, auth.username(), ctx.session);
+
             }
+        } catch (UnauthorizedException | DataAccessException e) {
+            sendError(ctx.session, e.getMessage());
+        } catch (IOException e) {}
+    }
+
+    private void resign(GameData game, String username, Session session) {
+
+    }
+
+    private void connect(GameData game, String username, Session session) throws IOException {
+        connectionManager.add(game.gameID(), session);
+        String message;
+        if (username.equals(game.whiteUsername())) {
+            message = String.format("%s joined as WHITE", username);
+        } else if (username.equals(game.blackUsername())) {
+            message = String.format("%s joined as BLACK", username);
+        } else {
+            message = String.format("%s is observing", username);
         }
-    }
-
-    private void connect(int gameID, String username, Session session) {
-        connectionManager.add(gameID, session);
-        var message = String.format("%s has entered the game", username);
         var notification = new NotificationMessage(message);
-        connectionManager.broadcastAll(gameID, notification);
+        connectionManager.broadcastAll(game.gameID(), notification, session);
+        connectionManager.send(session, new LoadGameMessage(game.game()));
     }
 
-    private void leave(int gameID, String username, Session session) {
-        connectionManager.remove(gameID, session);
+    private void load(GameData game, String username, Session session) {
+        connectionManager
+    }
+
+    private void leave(GameData game, String username, Session session) {
+        connectionManager.remove(game.gameID(), session);
         if (session != null) {
             var message = String.format("%s has left the game", username);
             var notification = new NotificationMessage(message);
-            connectionManager.broadcastAll(gameID, notification);
+            connectionManager.broadcastAll(game.gameID(), notification);
+        }
+    }
+
+    private void sendError(Session session, String errorMessage) {
+        try {
+            connectionManager.send(session, new ErrorMessage(errorMessage));
+        } catch (IOException e) {
+            // the root client's connection is broken, so there's no one to tell
         }
     }
 }
