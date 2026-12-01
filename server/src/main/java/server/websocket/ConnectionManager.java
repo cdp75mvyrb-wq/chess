@@ -15,7 +15,7 @@ public class ConnectionManager {
 
     private final Map<Integer, Set<Session>> games = new ConcurrentHashMap<>();
 
-    public void add(Session session, int gameID) {
+    public void add(int gameID, Session session) {
         Set<Session> sessions = games.get(gameID);
         if (sessions == null) {
             sessions = ConcurrentHashMap.newKeySet();
