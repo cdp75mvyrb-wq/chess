@@ -19,7 +19,6 @@ import websocket.commands.UserGameCommand;
 import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGameMessage;
 import websocket.messages.NotificationMessage;
-import websocket.messages.ServerMessage;
 
 import java.io.IOException;
 
@@ -38,6 +37,11 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     @Override
+    public void handleClose(WsCloseContext ctx) {
+        System.out.println("Websocket closed");
+    }
+
+    @Override
     public void handleConnect(WsConnectContext ctx) {
         System.out.println("Websocket connected");
         ctx.enableAutomaticPings();
@@ -46,21 +50,24 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     @Override
     public void handleMessage(WsMessageContext ctx) {
         UserGameCommand command = new Gson().fromJson(ctx.message(), UserGameCommand.class);
-        try {
-            AuthData auth = this.authService.authenticate(command.getAuthToken());
-            GameData game = this.dataAccess.getGame(command.getGameID());
-            if (game == null) {
-                sendError(ctx.session, "Error: game not found");
-            }
-            switch (command.getCommandType()) {
-                case CONNECT -> connect(game, auth.username(), ctx.session);
-                case LEAVE -> leave(game, auth.username(), ctx.session);
-                case RESIGN -> resign(game, auth.username(), ctx.session);
+        if (ctx.session != null) {
+            try {
+                AuthData auth = this.authService.authenticate(command.getAuthToken());
+                GameData game = this.dataAccess.getGame(command.getGameID());
+                if (game == null) {
+                    sendError(ctx.session, "Error: game not found");
+                }
+                switch (command.getCommandType()) {
+                    case CONNECT -> connect(game, auth.username(), ctx.session);
+                    case LEAVE -> leave(game, auth.username(), ctx.session);
+                    case RESIGN -> resign(game, auth.username(), ctx.session);
 
+                }
+            } catch (UnauthorizedException | DataAccessException e) {
+                sendError(ctx.session, e.getMessage());
+            } catch (IOException e) {
             }
-        } catch (UnauthorizedException | DataAccessException e) {
-            sendError(ctx.session, e.getMessage());
-        } catch (IOException e) {}
+        }
     }
 
     private void resign(GameData game, String username, Session session) {
@@ -83,7 +90,6 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     private void load(GameData game, String username, Session session) {
-        connectionManager
     }
 
     private void leave(GameData game, String username, Session session) {
