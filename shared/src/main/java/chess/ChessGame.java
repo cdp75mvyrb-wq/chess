@@ -15,25 +15,25 @@ public class ChessGame {
     private ChessBoard board;
     private TeamColor turn;
     private ChessMove lastMove;
+    private boolean gameOver;
 
     public ChessGame() {
         this.turn = TeamColor.WHITE;
         this.board = new ChessBoard();
+        this.gameOver = false;
         board.resetBoard();
     }
 
-    /**
-     * @return Which team's turn it is
-     */
     public TeamColor getTeamTurn() {
         return turn;
     }
 
-    /**
-     * Sets which teams turn it is
-     *
-     * @param team the team whose turn it is
-     */
+    public void setGameOver() {
+        this.gameOver = true;
+    }
+
+    public boolean isGameOver() {return this.gameOver;}
+
     public void setTeamTurn(TeamColor team) {
         turn = team;
     }

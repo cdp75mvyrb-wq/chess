@@ -73,19 +73,42 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     }
 
-    private void resign(GameData game, String username, Session session) {
+    private void resign(GameData game, String username, Session session) throws DataAccessException, IOException {
+        String color = getPlayerColor(game, username);
+        if (color == null) {
+            connectionManager.send(session, new ErrorMessage("You are an observer and cannot resign"));
+            return;
+        }
+        if (!game.game().isGameOver()) {
+            game.game().setGameOver();
+            dataAccess.updateGame(game);
+            connectionManager.broadcastAll(
+                    game.gameID(),
+                    new NotificationMessage(String.format("%s has resigned", username))
+            );
+        } else {
+            connectionManager.send(session, new ErrorMessage("You cannot resign on a finished game"));
+        }
+    }
 
+    private String getPlayerColor(GameData game, String username) {
+        if (username.equals(game.whiteUsername())) {
+            return "WHITE";
+        } else if (username.equals(game.blackUsername())) {
+            return "BLACK";
+        } else {
+            return null;
+        }
     }
 
     private void connect(GameData game, String username, Session session) throws IOException {
         connectionManager.add(game.gameID(), session);
         String message;
-        if (username.equals(game.whiteUsername())) {
-            message = String.format("%s joined as WHITE", username);
-        } else if (username.equals(game.blackUsername())) {
-            message = String.format("%s joined as BLACK", username);
+        String color = getPlayerColor(game, username);
+        if (color != null) {
+            message = String.format("%s joined as %s", username, color);
         } else {
-            message = String.format("%s is observing", username);
+            message = String.format("%s joined as an observer", username);
         }
         var notification = new NotificationMessage(message);
         connectionManager.broadcastAll(game.gameID(), notification, session);
