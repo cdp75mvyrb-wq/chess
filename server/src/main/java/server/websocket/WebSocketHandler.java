@@ -116,15 +116,33 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     private void load(GameData game, String username, Session session) {
+
     }
 
-    private void leave(GameData game, String username, Session session) {
+    private void leave(GameData game, String username, Session session) throws DataAccessException {
         connectionManager.remove(game.gameID(), session);
-        if (session != null) {
-            var message = String.format("%s has left the game", username);
-            var notification = new NotificationMessage(message);
-            connectionManager.broadcastAll(game.gameID(), notification);
+        String color = getPlayerColor(game, username);
+        GameData newGame = game;
+        switch (color) {
+            case "WHITE" -> newGame = new GameData(
+                    game.gameID(),
+                    null,
+                    game.blackUsername(),
+                    game.gameName(),
+                    game.game()
+            );
+            case "BLACK" -> newGame = new GameData(
+                    game.gameID(),
+                    game.whiteUsername(),
+                    null,
+                    game.gameName(),
+                    game.game()
+            );
         }
+        dataAccess.updateGame(newGame);
+        var message = String.format("%s has left the game", username);
+        var notification = new NotificationMessage(message);
+        connectionManager.broadcastAll(game.gameID(), notification);
     }
 
     private void sendError(Session session, String errorMessage) {
