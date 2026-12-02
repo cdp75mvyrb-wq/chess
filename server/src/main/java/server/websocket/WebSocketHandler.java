@@ -1,7 +1,6 @@
 package server.websocket;
 import dataaccess.DataAccess;
 import dataaccess.DataAccessException;
-import io.javalin.Javalin;
 
 import com.google.gson.Gson;
 import io.javalin.websocket.WsCloseContext;
@@ -61,13 +60,17 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                     case CONNECT -> connect(game, auth.username(), ctx.session);
                     case LEAVE -> leave(game, auth.username(), ctx.session);
                     case RESIGN -> resign(game, auth.username(), ctx.session);
-
+                    case MAKE_MOVE -> make_move(game, auth.username(), ctx.session);
                 }
             } catch (UnauthorizedException | DataAccessException e) {
                 sendError(ctx.session, e.getMessage());
             } catch (IOException e) {
             }
         }
+    }
+
+    private void make_move(GameData game, String username, Session session) {
+
     }
 
     private void resign(GameData game, String username, Session session) {
