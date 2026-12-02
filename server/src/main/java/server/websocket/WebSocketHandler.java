@@ -1,4 +1,7 @@
 package server.websocket;
+import chess.ChessMove;
+import chess.ChessPiece;
+import chess.InvalidMoveException;
 import dataaccess.DataAccess;
 import dataaccess.DataAccessException;
 
@@ -14,6 +17,7 @@ import model.GameData;
 import org.eclipse.jetty.websocket.api.Session;
 import service.AuthService;
 import service.exception.UnauthorizedException;
+import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGameMessage;
@@ -60,7 +64,10 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                     case CONNECT -> connect(game, auth.username(), ctx.session);
                     case LEAVE -> leave(game, auth.username(), ctx.session);
                     case RESIGN -> resign(game, auth.username(), ctx.session);
-                    case MAKE_MOVE -> make_move(game, auth.username(), ctx.session);
+                    case MAKE_MOVE -> {
+                            MakeMoveCommand moveCommand = new Gson().fromJson(ctx.message(), MakeMoveCommand.class);
+                            make_move(game, auth.username(), moveCommand.getChessMove(), ctx.session);
+                    }
                 }
             } catch (UnauthorizedException | DataAccessException e) {
                 sendError(ctx.session, e.getMessage());
@@ -69,7 +76,44 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
     }
 
-    private void make_move(GameData game, String username, Session session) {
+    private void make_move(GameData game, String username, ChessMove move, Session session) {
+        String color = getPlayerColor(game, username);
+        //game over
+        if (game.game().isGameOver()) {
+            sendError(session, "The game is over");
+            return;
+        }
+        //observer
+        if (color == null) {
+            sendError(session, "You are an observer and cannot make a move");
+            return;
+        }
+        //not player's turn
+        if (color != game.game().getTeamTurn().toString()) {
+            sendError(session, "You cannot make a move, it is not your turn");
+            return;
+        }
+        try {
+            ChessPiece piece = game.game().getBoard().getPiece(move.getStartPosition());
+            game.game().makeMove(move);
+            connectionManager.broadcastAll(game.gameID(), new LoadGameMessage(game.game()));
+            connectionManager.broadcastAll(
+                    game.gameID(),
+                    new NotificationMessage(
+                            String.format("%s moved %s from %s to %s",
+                                    username,
+                                    piece.getPieceType().toString(),
+                                    move.getStartPosition().toString(),
+                                    move.getEndPosition().toString())
+                    ),
+                    session
+            );
+        }
+        catch (InvalidMoveException e) {
+            sendError(session, "Error: Move invalid");
+        }
+
+
 
     }
 
