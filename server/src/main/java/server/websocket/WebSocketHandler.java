@@ -68,7 +68,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                     case RESIGN -> resign(game, auth.username(), ctx.session);
                     case MAKE_MOVE -> {
                             MakeMoveCommand moveCommand = new Gson().fromJson(ctx.message(), MakeMoveCommand.class);
-                            make_move(game, auth.username(), moveCommand.getChessMove(), ctx.session);
+                            makeMove(game, auth.username(), moveCommand.getChessMove(), ctx.session);
                     }
                 }
             } catch (UnauthorizedException | DataAccessException e) {
@@ -78,7 +78,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
     }
 
-    private void make_move(GameData game, String username, ChessMove move, Session session) throws DataAccessException {
+    private void makeMove(GameData game, String username, ChessMove move, Session session) throws DataAccessException {
         String color = getPlayerColor(game, username);
         //game over
         if (game.game().isGameOver()) {
