@@ -1,4 +1,5 @@
 package server.websocket;
+import chess.ChessGame;
 import chess.ChessMove;
 import chess.ChessPiece;
 import chess.InvalidMoveException;
@@ -23,6 +24,7 @@ import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGameMessage;
 import websocket.messages.NotificationMessage;
 
+import javax.xml.crypto.Data;
 import java.io.IOException;
 
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
@@ -76,7 +78,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
     }
 
-    private void make_move(GameData game, String username, ChessMove move, Session session) {
+    private void make_move(GameData game, String username, ChessMove move, Session session) throws DataAccessException {
         String color = getPlayerColor(game, username);
         //game over
         if (game.game().isGameOver()) {
@@ -93,28 +95,46 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             sendError(session, "You cannot make a move, it is not your turn");
             return;
         }
+        ChessPiece piece = game.game().getBoard().getPiece(move.getStartPosition());
         try {
-            ChessPiece piece = game.game().getBoard().getPiece(move.getStartPosition());
             game.game().makeMove(move);
-            connectionManager.broadcastAll(game.gameID(), new LoadGameMessage(game.game()));
-            connectionManager.broadcastAll(
-                    game.gameID(),
-                    new NotificationMessage(
-                            String.format("%s moved %s from %s to %s",
-                                    username,
-                                    piece.getPieceType().toString(),
-                                    move.getStartPosition().toString(),
-                                    move.getEndPosition().toString())
-                    ),
-                    session
-            );
         }
         catch (InvalidMoveException e) {
             sendError(session, "Error: Move invalid");
+            return;
         }
-
-
-
+        ChessGame.TeamColor opponent = game.game().getTeamTurn();
+        if (game.game().isInCheckmate(opponent) || game.game().isInStalemate(opponent)) {
+            game.game().setGameOver();
+        }
+        dataAccess.updateGame(game);
+        connectionManager.broadcastAll(game.gameID(), new LoadGameMessage(game.game()));
+        connectionManager.broadcastAll(
+                game.gameID(),
+                new NotificationMessage(
+                        String.format("%s moved %s from %s to %s",
+                                username,
+                                piece.getPieceType().toString(),
+                                move.getStartPosition().toString(),
+                                move.getEndPosition().toString())
+                ),
+                session
+        );
+        //check, checkmate, stalemate messages
+        String message = null;
+        if (game.game().isInCheckmate(opponent)) {
+            message = String.format("%s joined as an observer", username);
+        }
+        if (game.game().isInStalemate(opponent)) {
+            message = String.format("Game reached stalemate, game complete");
+        }
+        if (game.game().isInCheck(opponent)) {
+            message = String.format("%s is in check", opponent);
+        }
+        if (message != null) {
+            var notification = new NotificationMessage(message);
+            connectionManager.broadcastAll(game.gameID(), notification);
+        }
     }
 
     private void resign(GameData game, String username, Session session) throws DataAccessException, IOException {
