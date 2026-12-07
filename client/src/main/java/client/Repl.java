@@ -20,6 +20,7 @@ public class Repl extends ServerMessageObserver {
     private ArrayList<GameData> lastListedGames = new ArrayList<>();
     private ChessGame currentGame;
     private ChessGame.TeamColor playerColor;
+    private Integer currentGameID;
 
     public Repl(String serverUrl) {
         facade = new ServerFacade(serverUrl);
@@ -36,17 +37,29 @@ public class Repl extends ServerMessageObserver {
                 RESET_TEXT_ITALIC);
         Scanner scanner = new Scanner(System.in);
         while (true) {
-            if (authToken == null) {System.out.print(SET_TEXT_COLOR_RED +
-                    "[LOGGED OUT] >> " +
-                    RESET_TEXT_COLOR);}
-            else {System.out.print(SET_TEXT_COLOR_GREEN +
-                    "[LOGGED IN] >> " +
-                    RESET_TEXT_COLOR);}
+            printPrompt();
             String result = eval(scanner.nextLine());
             if (result.equals("quit")) {
                 break;
             }
             System.out.println(result);
+        }
+    }
+
+    private void printPrompt() {
+        if (authToken == null) {
+            System.out.print(SET_TEXT_COLOR_RED +
+            "[LOGGED OUT] >> " +
+            RESET_TEXT_COLOR);
+        }
+        else if (currentGameID == null) {
+            System.out.print(SET_TEXT_COLOR_GREEN +
+            "[LOGGED IN] >> " +
+            RESET_TEXT_COLOR);
+        } else {
+            System.out.print(SET_TEXT_COLOR_GREEN +
+            "[IN GAME] >> " +
+            RESET_TEXT_COLOR);
         }
     }
 
