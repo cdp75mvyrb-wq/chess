@@ -5,6 +5,7 @@ import model.GameData;
 import result.LoginResult;
 import result.RegisterResult;
 import ui.BoardPrinter;
+import websocket.messages.ServerMessage;
 
 import static chess.ChessGame.TeamColor.*;
 import static ui.EscapeSequences.*;
@@ -12,11 +13,13 @@ import static ui.EscapeSequences.*;
 import java.net.ConnectException;
 import java.util.*;
 
-public class Repl {
+public class Repl extends ServerMessageObserver {
     private final ServerFacade facade;
     private String authToken = null;
     private String username = null;
     private ArrayList<GameData> lastListedGames = new ArrayList<>();
+    private ChessGame currentGame;
+    private ChessGame.TeamColor playerColor;
 
     public Repl(String serverUrl) {
         facade = new ServerFacade(serverUrl);
@@ -184,4 +187,9 @@ public class Repl {
             default -> in;
         };
     }
+
+    void notify(ServerMessage message) {
+
+    }
+
 }
