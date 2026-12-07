@@ -13,7 +13,7 @@ import static ui.EscapeSequences.*;
 import java.net.ConnectException;
 import java.util.*;
 
-public class Repl extends ServerMessageObserver {
+public class Repl implements ServerMessageObserver {
     private final ServerFacade facade;
     private String authToken = null;
     private String username = null;
@@ -201,7 +201,7 @@ public class Repl extends ServerMessageObserver {
         };
     }
 
-    void notify(ServerMessage message) {
+    public void notify(ServerMessage message) {
 
     }
 
