@@ -5,6 +5,7 @@ import model.GameData;
 import result.LoginResult;
 import result.RegisterResult;
 import ui.BoardPrinter;
+import websocket.messages.LoadGameMessage;
 import websocket.messages.ServerMessage;
 
 import static chess.ChessGame.TeamColor.*;
@@ -201,8 +202,16 @@ public class Repl implements ServerMessageObserver {
         };
     }
 
-    public void notify(ServerMessage message) {
-
+    private ChessGame.TeamColor perspective() {
+        return this.playerColor == null ? WHITE : playerColor;
     }
 
+    public void notify(ServerMessage message) {
+        switch (message.getServerMessageType()) {
+            case LOAD_GAME -> {
+                this.currentGame = ((LoadGameMessage) message).getGame();
+                System.out.println("\n" + BoardPrinter.draw(this.currentGame.getBoard(), perspective()));
+            }
+        }
+    }
 }
