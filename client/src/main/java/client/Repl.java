@@ -111,8 +111,32 @@ public class Repl implements ServerMessageObserver {
     private String evalGameplay(String commandWord, String[] params) throws Exception {
         return switch (commandWord) {
             case "leave" -> leave();
+            case "resign" -> resign();
             default -> "\n" + help();
         };
+    }
+
+    private String resign() throws Exception {
+        if (playerColor == null) {return "\nYou cannot resign as an observer\n";}
+        System.out.println(SET_TEXT_COLOR_RED
+                + "\nAre you sure you would like to resign? [y/n]\n"
+                + RESET_TEXT_COLOR);
+        Scanner scanner = new Scanner(System.in);
+        String input = scanner.nextLine();
+        switch (input) {
+            case "y" -> {
+                ws.resign(authToken, currentGameID);
+                return "";
+            }
+            case "n" -> {return SET_TEXT_COLOR_YELLOW
+                    + "\nReturning to gameplay\n"
+                    + RESET_TEXT_COLOR;}
+            default -> {
+                System.out.println("\nIncorrect input formatting\n");
+                resign();
+                return "";
+            }
+        }
     }
 
     private String leave() throws Exception {
