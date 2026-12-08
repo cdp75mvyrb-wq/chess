@@ -79,10 +79,13 @@ public class Repl implements ServerMessageObserver {
                 return switch (commandWord) {
                     case "register" -> "\n" + register(params) + "\n";
                     case "login" -> "\n" + login(params) + "\n";
-                    case "help" -> "\n" + help() + "\n";
                     case "quit" -> "quit";
                     default -> "\n" + help();
                 };
+            }
+            //in game
+            if (currentGameID != null) {
+                return evalGameplay(commandWord, params);
             }
             //logged in
             else {
@@ -103,6 +106,20 @@ public class Repl implements ServerMessageObserver {
                 RESET_TEXT_COLOR +
                 "\nPlease check your connection and try again\n";}
         catch (Exception e) {return e.getMessage();}
+    }
+
+    private String evalGameplay(String commandWord, String[] params) throws Exception {
+        return switch (commandWord) {
+            case "leave" -> leave();
+            default -> "\n" + help();
+        };
+    }
+
+    private String leave() throws Exception {
+        ws.leave(authToken, currentGameID);
+        this.currentGameID = null;
+        this.playerColor = null;
+        return "\nYou have left the game\n";
     }
 
     private String observe(String[] params) {
@@ -205,10 +222,29 @@ public class Repl implements ServerMessageObserver {
                 help - see possible commands
                 """ +
                 RESET_TEXT_COLOR;
-        return switch (authToken) {
-            case null -> out;
-            default -> in;
-        };
+        String player = SET_TEXT_COLOR_BLUE + """
+                redraw - redraw board
+                highlight <POSITION> - show legal moves for a piece
+                move <FROM> <TO> [Q|R|B|N] - make a move
+                - (add a piece to promote a pawn (e.g. move e7 e8 q)) -
+                resign - forfeit game
+                leave - leave game
+                help - see possible commands
+                """ +
+                RESET_TEXT_COLOR;
+        String observer = SET_TEXT_COLOR_BLUE + """
+                redraw - redraw board
+                highlight <POSITION> - show legal moves for a piece
+                leave - leave game
+                help - see possible commands
+                """ +
+                RESET_TEXT_COLOR;
+        if (authToken == null) {return out;}
+        else if (currentGameID == null) {return in;}
+        else {
+            if (playerColor == null) {return observer;}
+            else {return player;}
+        }
     }
 
     private ChessGame.TeamColor perspective() {
@@ -223,11 +259,11 @@ public class Repl implements ServerMessageObserver {
                 printPrompt();
             }
             case NOTIFICATION -> {
-                System.out.println("\n" + SET_TEXT_COLOR_YELLOW + ((NotificationMessage) message).getNotification());
+                System.out.println("\n" + "\n" + SET_TEXT_COLOR_YELLOW + ((NotificationMessage) message).getNotification() + "\n");
                 printPrompt();
             }
             case ERROR -> {
-                System.out.println("\n" + SET_TEXT_COLOR_RED + ((ErrorMessage) message).getError());
+                System.out.println("\n"  + "\n" + SET_TEXT_COLOR_RED + ((ErrorMessage) message).getError() + "\n");
                 printPrompt();
             }
         }
