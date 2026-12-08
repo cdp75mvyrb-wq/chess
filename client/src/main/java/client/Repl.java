@@ -224,9 +224,11 @@ public class Repl implements ServerMessageObserver {
             }
             case NOTIFICATION -> {
                 System.out.println("\n" + SET_TEXT_COLOR_YELLOW + ((NotificationMessage) message).getNotification());
+                printPrompt();
             }
             case ERROR -> {
                 System.out.println("\n" + SET_TEXT_COLOR_RED + ((ErrorMessage) message).getError());
+                printPrompt();
             }
         }
     }
