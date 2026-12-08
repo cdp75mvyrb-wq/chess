@@ -22,8 +22,11 @@ public class Repl implements ServerMessageObserver {
     private ChessGame currentGame;
     private ChessGame.TeamColor playerColor;
     private Integer currentGameID;
+    private String serverUrl;
+    private client.WebSocketCommunicator ws;
 
     public Repl(String serverUrl) {
+        this.serverUrl = serverUrl;
         facade = new ServerFacade(serverUrl);
     }
 
@@ -121,7 +124,11 @@ public class Repl implements ServerMessageObserver {
             return "Color must be WHITE or BLACK.";
         }
         facade.joinGame(authToken, color, game.gameID());
-        return BoardPrinter.draw(game.game().getBoard(), ChessGame.TeamColor.valueOf(color));
+        this.ws = new WebSocketCommunicator(this.serverUrl, this);
+        currentGameID = game.gameID();
+        playerColor = ChessGame.TeamColor.valueOf(color);
+        ws.connect(this.authToken, game.gameID());
+        return String.format("Joined as %s", playerColor);
     }
 
     private String list() throws Exception {
@@ -211,6 +218,7 @@ public class Repl implements ServerMessageObserver {
             case LOAD_GAME -> {
                 this.currentGame = ((LoadGameMessage) message).getGame();
                 System.out.println("\n" + BoardPrinter.draw(this.currentGame.getBoard(), perspective()));
+                printPrompt();
             }
         }
     }

@@ -10,6 +10,8 @@ import websocket.messages.ServerMessage;
 import java.io.IOException;
 import java.net.URI;
 
+import static websocket.messages.ServerMessage.ServerMessageType.LOAD_GAME;
+
 public class WebSocketCommunicator extends Endpoint {
     private final Session session;                 // jakarta.websocket.Session
     private final ServerMessageObserver observer;
@@ -27,12 +29,15 @@ public class WebSocketCommunicator extends Endpoint {
     }
 
     private void handleMessage(String message) {
-        ServerMessage.ServerMessageType type = new Gson().fromJson(message, ServerMessage.ServerMessageType.class);
         try {
-            switch (type) {
+            ServerMessage base = gson.fromJson(message, ServerMessage.class);
+            switch (base.getServerMessageType()) {
                 case LOAD_GAME -> {
                     LoadGameMessage loadMessage = new Gson().fromJson(message, LoadGameMessage.class);
                     observer.notify(loadMessage);
+                }
+                case NOTIFICATION -> {
+
                 }
             }
         } catch (Throwable t) {
@@ -49,5 +54,8 @@ public class WebSocketCommunicator extends Endpoint {
     }
     public void makeMove(String authToken, int gameID, ChessMove move) throws IOException {}
     public void leave(String authToken, int gameID) throws IOException {}
-    public void resign(String authToken, int gameID) throws IOException {}
+    public void resign(String authToken, int gameID) throws IOException {
+        UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID);
+        this.session.getBasicRemote().sendText(new Gson().toJson(command));
+    }
 }
