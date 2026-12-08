@@ -3,8 +3,11 @@ package client;
 import chess.ChessMove;
 import com.google.gson.Gson;
 import jakarta.websocket.*;
+import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
+import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGameMessage;
+import websocket.messages.NotificationMessage;
 import websocket.messages.ServerMessage;
 
 import java.io.IOException;
@@ -37,7 +40,12 @@ public class WebSocketCommunicator extends Endpoint {
                     observer.notify(loadMessage);
                 }
                 case NOTIFICATION -> {
-
+                    NotificationMessage notificationMessage = new Gson().fromJson(message, NotificationMessage.class);
+                    observer.notify(notificationMessage);
+                }
+                case ERROR -> {
+                    ErrorMessage errorMessage = new Gson().fromJson(message, ErrorMessage.class);
+                    observer.notify(errorMessage);
                 }
             }
         } catch (Throwable t) {
@@ -49,13 +57,21 @@ public class WebSocketCommunicator extends Endpoint {
     public void onOpen(Session session, EndpointConfig config) { }
 
     public void connect(String authToken, int gameID) throws IOException {
-        UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID);
-        this.session.getBasicRemote().sendText(new Gson().toJson(command));
+        send(new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID));
     }
-    public void makeMove(String authToken, int gameID, ChessMove move) throws IOException {}
-    public void leave(String authToken, int gameID) throws IOException {}
+    public void makeMove(String authToken, int gameID, ChessMove move) throws IOException {
+        send(new MakeMoveCommand(authToken, gameID, move));
+    }
+
+    public void leave(String authToken, int gameID) throws IOException {
+        send(new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID));
+    }
+
     public void resign(String authToken, int gameID) throws IOException {
-        UserGameCommand command = new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID);
+        send(new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID));
+    }
+
+    private void send(UserGameCommand command) throws IOException {
         this.session.getBasicRemote().sendText(new Gson().toJson(command));
     }
 }
