@@ -120,12 +120,10 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         //check, checkmate, stalemate messages
         String message = null;
         if (game.game().isInCheckmate(opponent)) {
-            message = String.format("%s joined as an observer", username);
-        }
-        if (game.game().isInStalemate(opponent)) {
+            message = String.format("%s is in checkmate. %s wins!", opponent, username);
+        } else if (game.game().isInStalemate(opponent)) {
             message = String.format("Game reached stalemate, game complete");
-        }
-        if (game.game().isInCheck(opponent)) {
+        } else if (game.game().isInCheck(opponent)) {
             message = String.format("%s is in check", opponent);
         }
         if (message != null) {
