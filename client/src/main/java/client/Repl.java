@@ -112,14 +112,14 @@ public class Repl implements ServerMessageObserver {
         return switch (commandWord) {
             case "leave" -> leave();
             case "resign" -> resign();
-//            case "redraw" -> redraw();
+            case "redraw" -> redraw();
             default -> "\n" + help();
         };
     }
 
-//    private String redraw() {
-//
-//    }
+    private String redraw() {
+        return BoardPrinter.draw(currentGame.getBoard(), perspective());
+    }
 
     private String resign() throws Exception {
         if (playerColor == null) {return "\nYou cannot resign as an observer\n";}
