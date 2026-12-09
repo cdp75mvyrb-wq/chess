@@ -1,6 +1,9 @@
 package client;
 
 import chess.ChessGame;
+import chess.ChessMove;
+import chess.ChessPiece;
+import chess.ChessPosition;
 import model.GameData;
 import result.LoginResult;
 import result.RegisterResult;
@@ -113,8 +116,30 @@ public class Repl implements ServerMessageObserver {
             case "leave" -> leave();
             case "resign" -> resign();
             case "redraw" -> redraw();
+          case "highlight" -> highlight(params);
             default -> "\n" + help();
         };
+    }
+
+    private String highlight(String[] input) {
+        if (input.length != 1) {return "\nIncorrect formatting.\nType 'help' to see correct format.\n";}
+        ChessPosition position = parsePosition(input[0]);
+        if (position == null) {return "\nIncorrect formatting.\nType 'help' to see correct format.\n";}
+        Collection<ChessMove> legalMoves = currentGame.validMoves(position);
+        legalMoves.add(new ChessMove(position, position, null));
+        Set<ChessPosition> legalPositions = new HashSet<>();
+        for (ChessMove move : legalMoves) {
+            legalPositions.add(move.getEndPosition());
+        }
+        return BoardPrinter.draw(currentGame.getBoard(), perspective(), legalPositions);
+    }
+
+    private ChessPosition parsePosition(String input) {
+        if (input.length() != 2) {return null;}
+        char col = Character.toLowerCase(input.charAt(0));
+        char row = input.charAt(1);
+        if (col < 'a' || col > 'h' || row < '1' || row > '8') {return null;}
+        return new ChessPosition(row - '0', col - 'a' + 1);
     }
 
     private String redraw() {
