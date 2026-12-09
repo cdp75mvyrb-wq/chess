@@ -108,7 +108,7 @@ public class Repl implements ServerMessageObserver {
                 "\nCould not reach the server\n" +
                 RESET_TEXT_COLOR +
                 "\nPlease check your connection and try again\n";}
-        catch (Exception e) {return e.getMessage();}
+        catch (Exception e) {return "\n" + e.getMessage() + "\n";}
     }
 
     private String evalGameplay(String commandWord, String[] params) throws Exception {
@@ -117,7 +117,33 @@ public class Repl implements ServerMessageObserver {
             case "resign" -> resign();
             case "redraw" -> redraw();
             case "highlight" -> highlight(params);
+            case "move" -> move(params);
             default -> "\n" + help();
+        };
+    }
+
+    private String move(String[] input) throws Exception {
+        if (input.length == 2 || input.length == 3) {
+            ChessPosition from = parsePosition(input[0]);
+            ChessPosition to = parsePosition(input[1]);
+            ChessPiece.PieceType promo = input.length == 3 ? parsePromo(input[2]) : null;
+            if (from == null || to == null || promo == ChessPiece.PieceType.PAWN) {
+                return "\nIncorrect formatting.\nType 'help' to see correct format.\n";
+            }
+            ws.makeMove(authToken, currentGameID, new ChessMove(from, to, promo));
+            return "";
+        }
+        return "\nIncorrect formatting.\nType 'help' to see correct format.\n";
+    }
+
+    private ChessPiece.PieceType parsePromo(String input) {
+        String inputLower = input.toLowerCase();
+        return switch (inputLower) {
+            case "q" -> ChessPiece.PieceType.QUEEN;
+            case "r" -> ChessPiece.PieceType.ROOK;
+            case "b" -> ChessPiece.PieceType.BISHOP;
+            case "n" -> ChessPiece.PieceType.KNIGHT;
+            default -> ChessPiece.PieceType.PAWN;
         };
     }
 
