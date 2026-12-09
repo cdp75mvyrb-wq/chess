@@ -78,17 +78,17 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         String color = getPlayerColor(game, username);
         //game over
         if (game.game().isGameOver()) {
-            sendError(session, "The game is over");
+            sendError(session, "Error: The game is over");
             return;
         }
         //observer
         if (color == null) {
-            sendError(session, "You are an observer and cannot make a move");
+            sendError(session, "Error: You are an observer and cannot make a move");
             return;
         }
         //not player's turn
         if (color != game.game().getTeamTurn().toString()) {
-            sendError(session, "You cannot make a move, it is not your turn");
+            sendError(session, "Error: You cannot make a move, it is not your turn");
             return;
         }
         ChessPiece piece = game.game().getBoard().getPiece(move.getStartPosition());
@@ -120,7 +120,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         //check, checkmate, stalemate messages
         String message = null;
         if (game.game().isInCheckmate(opponent)) {
-            message = String.format("%s is in checkmate. %s wins!", opponent, username);
+            message = String.format("%s is in checkmate\n\n%s wins!", opponent, username);
         } else if (game.game().isInStalemate(opponent)) {
             message = String.format("Game reached stalemate, game complete");
         } else if (game.game().isInCheck(opponent)) {
@@ -140,7 +140,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     private void resign(GameData game, String username, Session session) throws DataAccessException, IOException {
         String color = getPlayerColor(game, username);
         if (color == null) {
-            connectionManager.send(session, new ErrorMessage("You are an observer and cannot resign"));
+            connectionManager.send(session, new ErrorMessage("Error: You are an observer and cannot resign"));
             return;
         }
         if (!game.game().isGameOver()) {
@@ -151,7 +151,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                     new NotificationMessage(String.format("%s has resigned", username))
             );
         } else {
-            connectionManager.send(session, new ErrorMessage("You cannot resign on a finished game"));
+            connectionManager.send(session, new ErrorMessage("Error: You cannot resign on a finished game"));
         }
     }
 

@@ -66,13 +66,13 @@ public class Repl implements ServerMessageObserver {
             "[LOGGED IN] >> " +
             RESET_TEXT_COLOR);
         } else if (playerColor == null) {
-            System.out.print(SET_TEXT_COLOR_GREEN +
-                    "[IN GAME] >> " +
+            System.out.print(SET_TEXT_COLOR_YELLOW +
+                    "[OBSERVING] >> " +
                     RESET_TEXT_COLOR);
         } else {
             if (currentGame == null) {
-                System.out.print(SET_TEXT_COLOR_GREEN +
-                        "[IN GAME] >> " +
+                System.out.print(SET_TEXT_COLOR_MAGENTA +
+                        "LOADING GAME ... " +
                         RESET_TEXT_COLOR);
             } else if (playerColor == currentGame.getTeamTurn()) {
                 System.out.print(SET_TEXT_COLOR_GREEN +
@@ -80,7 +80,7 @@ public class Repl implements ServerMessageObserver {
                         RESET_TEXT_COLOR);
             } else {
                 System.out.print(SET_TEXT_COLOR_RED +
-                        "[THEIR TURN] >> " +
+                        "[OPPONENT'S TURN] >> " +
                         RESET_TEXT_COLOR);
             }
         }
@@ -117,7 +117,7 @@ public class Repl implements ServerMessageObserver {
                 };
             }
         }
-        catch (NumberFormatException e) {return "\nGame number must be a number.\n";}
+        catch (NumberFormatException e) {return "\nGame number must be a number\n";}
         catch (ConnectException e) {return SET_TEXT_COLOR_RED +
                 "\nCould not reach the server\n" +
                 RESET_TEXT_COLOR +
@@ -142,12 +142,12 @@ public class Repl implements ServerMessageObserver {
             ChessPosition to = parsePosition(input[1]);
             ChessPiece.PieceType promo = input.length == 3 ? parsePromo(input[2]) : null;
             if (from == null || to == null || promo == ChessPiece.PieceType.PAWN) {
-                return "\nIncorrect formatting.\nType 'help' to see correct format.\n";
+                return "\nIncorrect formatting\nType 'help' to see correct format\n";
             }
             ws.makeMove(authToken, currentGameID, new ChessMove(from, to, promo));
             return "";
         }
-        return "\nIncorrect formatting.\nType 'help' to see correct format.\n";
+        return "\nIncorrect formatting\nType 'help' to see correct format\n";
     }
 
     private ChessPiece.PieceType parsePromo(String input) {
@@ -162,9 +162,12 @@ public class Repl implements ServerMessageObserver {
     }
 
     private String highlight(String[] input) {
-        if (input.length != 1) {return "\nIncorrect formatting.\nType 'help' to see correct format.\n";}
+        if (input.length != 1) {return "\nIncorrect formatting\nType 'help' to see correct format\n";}
         ChessPosition position = parsePosition(input[0]);
-        if (position == null) {return "\nIncorrect formatting.\nType 'help' to see correct format.\n";}
+        if (position == null) {return "\nIncorrect formatting\nType 'help' to see correct format\n";}
+        if (currentGame.getBoard().getPiece(position) == null) {
+            return "\nYour input is an empty square\nType 'help' to see correct format\n";
+        }
         Collection<ChessMove> legalMoves = currentGame.validMoves(position);
         legalMoves.add(new ChessMove(position, position, null));
         Set<ChessPosition> legalPositions = new HashSet<>();
@@ -219,10 +222,10 @@ public class Repl implements ServerMessageObserver {
     }
 
     private String observe(String[] params) throws Exception {
-        if (params.length != 1) {return "Incorrect formatting.\nFormat: observe <ID>\nType 'list' to see possible games to observe.";}
+        if (params.length != 1) {return "Incorrect formatting\nFormat: observe <ID>\nType 'list' to see possible games to observe";}
         int id = Integer.parseInt(params[0]);
         if (id < 1 || id > lastListedGames.size()) {
-            return "Game number does not exist.\nType 'list' to see possible games to observe.";
+            return "Game number does not exist\nType 'list' to see possible games to observe";
         }
         GameData game = lastListedGames.get(id - 1);
         this.ws = new WebSocketCommunicator(this.serverUrl, this);
@@ -232,15 +235,15 @@ public class Repl implements ServerMessageObserver {
     }
 
     private String join(String[] params) throws Exception {
-        if (params.length != 2) {return "Incorrect formatting.\nFormat: join <ID> [WHITE|BLACK]\nType 'list' to see possible games to join.";}
+        if (params.length != 2) {return "Incorrect formatting\nFormat: join <ID> [WHITE|BLACK]\nType 'list' to see possible games to join";}
         int id = Integer.parseInt(params[0]);
         if (id < 1 || id > lastListedGames.size()) {
-            return "Game number does not exist.\nType 'list' to see possible games to join.";
+            return "Game number does not exist\nType 'list' to see possible games to join";
         }
         GameData game = lastListedGames.get(id - 1);
         String color = params[1].toUpperCase();
         if (!color.equals("WHITE") && !color.equals("BLACK")) {
-            return "Color must be WHITE or BLACK.";
+            return "Color must be WHITE or BLACK";
         }
         facade.joinGame(authToken, color, game.gameID());
         this.ws = new WebSocketCommunicator(this.serverUrl, this);
@@ -272,9 +275,9 @@ public class Repl implements ServerMessageObserver {
     }
 
     private String create(String[] params) throws Exception {
-        if (params.length != 1) {return "Incorrect formatting.\nFormat: create <NAME>";}
+        if (params.length != 1) {return "Incorrect formatting\nFormat: create <NAME>";}
         facade.createGame(authToken, params[0]);
-        return "Created game '" + params[0] + "'.\nType 'list' to see active games.";
+        return "Created game '" + params[0] + "'\nType 'list' to see active games";
     }
 
     private String logout() throws Exception {
@@ -284,7 +287,7 @@ public class Repl implements ServerMessageObserver {
     }
 
     private String login(String[] params) throws Exception {
-        if (params.length != 2) {return "Incorrect login formatting.\nFormat: login <USERNAME> <PASSWORD>";}
+        if (params.length != 2) {return "Incorrect login formatting\nFormat: login <USERNAME> <PASSWORD>";}
         LoginResult result = facade.login(params[0], params[1]);
         this.authToken = result.authToken();
         this.username = result.username();
@@ -298,7 +301,7 @@ public class Repl implements ServerMessageObserver {
     }
 
     private String register(String[] params) throws Exception {
-        if (params.length != 3) {return "Incorrect register formatting.\nFormat: register <USERNAME> <PASSWORD> <EMAIL>";}
+        if (params.length != 3) {return "Incorrect register formatting\nFormat: register <USERNAME> <PASSWORD> <EMAIL>";}
         RegisterResult result = facade.register(params[0], params[1], params[2]);
         this.authToken = result.authToken();
         this.username = result.username();
