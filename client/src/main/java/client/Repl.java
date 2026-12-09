@@ -65,10 +65,24 @@ public class Repl implements ServerMessageObserver {
             System.out.print(SET_TEXT_COLOR_GREEN +
             "[LOGGED IN] >> " +
             RESET_TEXT_COLOR);
-        } else {
+        } else if (playerColor == null) {
             System.out.print(SET_TEXT_COLOR_GREEN +
-            "[IN GAME] >> " +
-            RESET_TEXT_COLOR);
+                    "[IN GAME] >> " +
+                    RESET_TEXT_COLOR);
+        } else {
+            if (currentGame == null) {
+                System.out.print(SET_TEXT_COLOR_GREEN +
+                        "[IN GAME] >> " +
+                        RESET_TEXT_COLOR);
+            } else if (playerColor == currentGame.getTeamTurn()) {
+                System.out.print(SET_TEXT_COLOR_GREEN +
+                        "[YOUR TURN] >> " +
+                        RESET_TEXT_COLOR);
+            } else {
+                System.out.print(SET_TEXT_COLOR_RED +
+                        "[THEIR TURN] >> " +
+                        RESET_TEXT_COLOR);
+            }
         }
     }
 

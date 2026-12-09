@@ -1,8 +1,5 @@
 package server.websocket;
-import chess.ChessGame;
-import chess.ChessMove;
-import chess.ChessPiece;
-import chess.InvalidMoveException;
+import chess.*;
 import dataaccess.DataAccess;
 import dataaccess.DataAccessException;
 
@@ -108,14 +105,15 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
         dataAccess.updateGame(game);
         connectionManager.broadcastAll(game.gameID(), new LoadGameMessage(game.game()));
+
         connectionManager.broadcastAll(
                 game.gameID(),
                 new NotificationMessage(
                         String.format("%s moved %s from %s to %s",
                                 username,
                                 piece.getPieceType().toString(),
-                                move.getStartPosition().toString(),
-                                move.getEndPosition().toString())
+                                toAlgebraic(move.getStartPosition()),
+                                toAlgebraic(move.getEndPosition()))
                 ),
                 session
         );
@@ -134,6 +132,11 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             var notification = new NotificationMessage(message);
             connectionManager.broadcastAll(game.gameID(), notification);
         }
+    }
+
+    private String toAlgebraic(ChessPosition position) {
+        char file = (char) ('a' + position.getColumn() - 1);
+        return "" + file + position.getRow();
     }
 
     private void resign(GameData game, String username, Session session) throws DataAccessException, IOException {
