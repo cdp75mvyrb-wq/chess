@@ -53,7 +53,10 @@ public class EscapeSequences {
     public static final String SET_BG_COLOR_WOOD_LIGHT = SET_BG_COLOR + "137m";
     public static final String SET_BG_COLOR_WOOD_DARK  = SET_BG_COLOR + "94m";
     public static final String SET_BG_COLOR_SAGE    = UNICODE_ESCAPE + "[48;2;143;163;123m";   // #8fa37b
-    public static final String SET_BG_COLOR_WALNUT = UNICODE_ESCAPE + "[48;2;113;92;43m";   // #715c2b
+    public static final String SET_BG_COLOR_WALNUT = UNICODE_ESCAPE + "[48;2;113;92;43m";
+    public static final String SET_BG_COLOR_HIGHLIGHT_LIGHT = UNICODE_ESCAPE + "[48;2;196;135;107m";  // #c4876b
+    public static final String SET_BG_COLOR_HIGHLIGHT_DARK  = UNICODE_ESCAPE + "[48;2;148;85;58m";    // #94553a
+    public static final String SET_BG_COLOR_SELECTED        = UNICODE_ESCAPE + "[48;2;176;164;78m";   // #b0a44e// #715c2b
 
     public static final String WHITE_KING = " ♔ ";
     public static final String WHITE_QUEEN = " ♕ ";

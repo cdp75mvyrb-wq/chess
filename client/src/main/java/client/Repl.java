@@ -116,7 +116,7 @@ public class Repl implements ServerMessageObserver {
             case "leave" -> leave();
             case "resign" -> resign();
             case "redraw" -> redraw();
-          case "highlight" -> highlight(params);
+            case "highlight" -> highlight(params);
             default -> "\n" + help();
         };
     }

@@ -60,7 +60,7 @@ public class BoardPrinter {
             for (Integer col : rowNumbers.reversed()) {
                 ChessPosition currentPosition = new ChessPosition(row, col);
                 if (legalMoves.contains(currentPosition)) {
-                    out.append(SET_BG_COLOR_RED);
+                    out.append(((row + col) % 2) == 0 ? SET_BG_COLOR_HIGHLIGHT_DARK : SET_BG_COLOR_HIGHLIGHT_LIGHT);
                 }
                 else {
                     out.append(((row + col) % 2) == 0 ? boardColors.get(0) : boardColors.get(1));
