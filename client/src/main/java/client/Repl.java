@@ -112,9 +112,14 @@ public class Repl implements ServerMessageObserver {
         return switch (commandWord) {
             case "leave" -> leave();
             case "resign" -> resign();
+//            case "redraw" -> redraw();
             default -> "\n" + help();
         };
     }
+
+//    private String redraw() {
+//
+//    }
 
     private String resign() throws Exception {
         if (playerColor == null) {return "\nYou cannot resign as an observer\n";}
@@ -143,16 +148,22 @@ public class Repl implements ServerMessageObserver {
         ws.leave(authToken, currentGameID);
         this.currentGameID = null;
         this.playerColor = null;
+        this.currentGame = null;
+        this.ws = null;
         return "\nYou have left the game\n";
     }
 
-    private String observe(String[] params) {
+    private String observe(String[] params) throws Exception {
         if (params.length != 1) {return "Incorrect formatting.\nFormat: observe <ID>\nType 'list' to see possible games to observe.";}
         int id = Integer.parseInt(params[0]);
         if (id < 1 || id > lastListedGames.size()) {
             return "Game number does not exist.\nType 'list' to see possible games to observe.";
         }
-        return BoardPrinter.draw(lastListedGames.get(id - 1).game().getBoard(), WHITE);
+        GameData game = lastListedGames.get(id - 1);
+        this.ws = new WebSocketCommunicator(this.serverUrl, this);
+        currentGameID = game.gameID();
+        ws.connect(this.authToken, game.gameID());
+        return String.format("Observing game %s", id);
     }
 
     private String join(String[] params) throws Exception {

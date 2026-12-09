@@ -209,7 +209,6 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         try {
             connectionManager.send(session, new ErrorMessage(errorMessage));
         } catch (IOException e) {
-            // the root client's connection is broken, so there's no one to tell
         }
     }
 }
