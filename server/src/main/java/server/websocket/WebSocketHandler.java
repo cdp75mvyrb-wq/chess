@@ -23,6 +23,8 @@ import websocket.messages.NotificationMessage;
 
 import java.io.IOException;
 
+import static chess.ChessGame.TeamColor.WHITE;
+
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
 
     private final ConnectionManager connectionManager;
@@ -87,7 +89,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             return;
         }
         //not player's turn
-        if (color != game.game().getTeamTurn().toString()) {
+        if (!color.equals(game.game().getTeamTurn().toString())) {
             sendError(session, "Error: You cannot make a move, it is not your turn");
             return;
         }
@@ -100,6 +102,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             return;
         }
         ChessGame.TeamColor opponent = game.game().getTeamTurn();
+        String opponentUsername = color.equals(WHITE) ? game.blackUsername() : game.whiteUsername();
         if (game.game().isInCheckmate(opponent) || game.game().isInStalemate(opponent)) {
             game.game().setGameOver();
         }
@@ -120,11 +123,11 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         //check, checkmate, stalemate messages
         String message = null;
         if (game.game().isInCheckmate(opponent)) {
-            message = String.format("%s is in checkmate\n\n%s wins!", opponent, username);
+            message = String.format("%s is in checkmate\n\n%s wins!", opponentUsername, username);
         } else if (game.game().isInStalemate(opponent)) {
             message = String.format("Game reached stalemate, game complete");
         } else if (game.game().isInCheck(opponent)) {
-            message = String.format("%s is in check", opponent);
+            message = String.format("%s is in check", opponentUsername);
         }
         if (message != null) {
             var notification = new NotificationMessage(message);
