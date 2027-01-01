@@ -222,7 +222,9 @@ public class Repl implements ServerMessageObserver {
     }
 
     private String observe(String[] params) throws Exception {
-        if (params.length != 1) {return "Incorrect formatting\nFormat: observe <ID>\nType 'list' to see possible games to observe";}
+        if (params.length != 1) {
+            return "Incorrect formatting\nFormat: observe <ID>\nType 'list' to see possible games to observe";
+        }
         int id = Integer.parseInt(params[0]);
         if (id < 1 || id > lastListedGames.size()) {
             return "Game number does not exist\nType 'list' to see possible games to observe";
@@ -235,7 +237,9 @@ public class Repl implements ServerMessageObserver {
     }
 
     private String join(String[] params) throws Exception {
-        if (params.length != 2) {return "Incorrect formatting\nFormat: join <ID> [WHITE|BLACK]\nType 'list' to see possible games to join";}
+        if (params.length != 2) {
+            return "Incorrect formatting\nFormat: join <ID> [WHITE|BLACK]\nType 'list' to see possible games to join";
+        }
         int id = Integer.parseInt(params[0]);
         if (id < 1 || id > lastListedGames.size()) {
             return "Game number does not exist\nType 'list' to see possible games to join";
@@ -301,7 +305,9 @@ public class Repl implements ServerMessageObserver {
     }
 
     private String register(String[] params) throws Exception {
-        if (params.length != 3) {return "Incorrect register formatting\nFormat: register <USERNAME> <PASSWORD> <EMAIL>";}
+        if (params.length != 3) {
+            return "Incorrect register formatting\nFormat: register <USERNAME> <PASSWORD> <EMAIL>";
+        }
         RegisterResult result = facade.register(params[0], params[1], params[2]);
         this.authToken = result.authToken();
         this.username = result.username();
@@ -362,7 +368,9 @@ public class Repl implements ServerMessageObserver {
                 printPrompt();
             }
             case NOTIFICATION -> {
-                System.out.println("\n" + "\n" + SET_TEXT_COLOR_YELLOW + ((NotificationMessage) message).getNotification() + "\n");
+                System.out.println("\n" + "\n" +
+                        SET_TEXT_COLOR_YELLOW +
+                        ((NotificationMessage) message).getNotification() + "\n");
                 printPrompt();
             }
             case ERROR -> {

@@ -55,11 +55,11 @@ public class ChessGame {
      */
     public Collection<ChessMove> validMoves(ChessPosition startPosition) {
         ChessPiece startPiece = board.getPiece(startPosition);
-        TeamColor color = startPiece.getTeamColor();
         // square is empty
         if (startPiece == null) {
             return null;
         }
+        TeamColor color = startPiece.getTeamColor();
         // collect all possible moves
         Collection<ChessMove> allMoves = startPiece.pieceMoves(board, startPosition);
         // add any en passant possible moves if not first move of the game
@@ -105,11 +105,12 @@ public class ChessGame {
         int rowDiff = Math.abs(lastMove.getEndPosition().getRow() - lastMove.getStartPosition().getRow());
         // check that:
         // current piece pawn
-        // last move made by pawn
+        // last move made by enemy pawn
         // last move made to current piece's row
         // last move was two squares
         if (pieceType.equals(ChessPiece.PieceType.PAWN)
                 && board.getPiece(lastMove.getEndPosition()).getPieceType().equals(ChessPiece.PieceType.PAWN)
+                && board.getPiece(lastMove.getEndPosition()).getTeamColor() != piece.getTeamColor()
                 && lastMove.getEndPosition().getRow() == row
                 && rowDiff == 2) {
             boolean white = piece.getTeamColor() == ChessGame.TeamColor.WHITE;

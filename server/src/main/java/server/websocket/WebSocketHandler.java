@@ -23,8 +23,6 @@ import websocket.messages.NotificationMessage;
 
 import java.io.IOException;
 
-import static chess.ChessGame.TeamColor.WHITE;
-
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
 
     private final ConnectionManager connectionManager;
@@ -59,6 +57,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 GameData game = this.dataAccess.getGame(command.getGameID());
                 if (game == null) {
                     sendError(ctx.session, "Error: game not found");
+                    return;
                 }
                 switch (command.getCommandType()) {
                     case CONNECT -> connect(game, auth.username(), ctx.session);
@@ -102,7 +101,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             return;
         }
         ChessGame.TeamColor opponent = game.game().getTeamTurn();
-        String opponentUsername = color.equals(WHITE) ? game.blackUsername() : game.whiteUsername();
+        String opponentUsername = color.equals("WHITE") ? game.blackUsername() : game.whiteUsername();
         if (game.game().isInCheckmate(opponent) || game.game().isInStalemate(opponent)) {
             game.game().setGameOver();
         }
